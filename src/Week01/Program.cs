@@ -8,6 +8,7 @@
 
 using System.ClientModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
@@ -76,14 +77,6 @@ Console.WriteLine("== 2) Function calling ==");
 string[] categorias = ["Supermercado", "Restaurantes", "Transporte", "Vivienda", "Suministros",
                        "Salud", "Ocio", "Compras", "Educación", "Otros"];
 
-var listarCategorias = AIFunctionFactory.Create(
-    () =>
-    {
-        Console.WriteLine("[herramienta] listar_categorias");
-        return categorias;
-    },
-    name: "listar_categorias",
-    description: "Devuelve la lista cerrada de categorías de gasto permitidas.");
 
 var importe_es_alto = AIFunctionFactory.Create(
     ([Description("Importe del gasto en euros")] decimal importe) =>
@@ -99,20 +92,32 @@ var options = new ChatOptions
     Tools = [importe_es_alto]
 };
 
+//crear un fichero para alamcenar datos de cada corrida
+using var csv = CreateFile(model);
+
 foreach (var gasto in gastos)
 {
     var messages = new List<ChatMessage>();
     messages.Add(new ChatMessage(ChatRole.System,
         "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
-        "Responde solo con el nombre exacto de una categoría. " + 
+        "Responde solo con el nombre exacto de una categoría. " +
         "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
-        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto"));
+        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
+        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85."));
     messages.Add(new ChatMessage(ChatRole.User,
         $"Gasto: \"{gasto.Descripcion}\", importe {gasto.Importe:0.00} EUR"));
 
+    //using stopwatch para medir el tiempo de respuesta del modelo
+    var sw = Stopwatch.StartNew();
+    var response = await client.GetResponseAsync<AnlysisCategorias>(messages, options);
+    sw.Stop();
 
-    ChatResponse response = await client.GetResponseAsync(messages, options);
-    Console.WriteLine($"{gasto.Descripcion,-40} -> {response.Text.Trim()}");
+    var r = response.Result;
+    //validamos que la confianza sea valida entre 0 y 1
+    bool confianzaValida = r.ScoreConfianza is >= 0 and <= 1;
+    Console.WriteLine($"{gasto.Descripcion,-40} / ${gasto.Importe,-20}-> {r.Categoria,-14} ({r.ScoreConfianza:0.00})");
+    //"Descripcion;Importe;Categoria;Confianza;Modelo;TokensIn;TokensOut;Ms"
+    csv.WriteLine($"{gasto.Descripcion};{gasto.Importe.ToString(CultureInfo.InvariantCulture)};{r.Categoria};{r.ScoreConfianza};{confianzaValida};{model};{response.Usage?.InputTokenCount};{response.Usage?.OutputTokenCount};{sw.ElapsedMilliseconds}");
 }
 
 // ---------- utilidades ----------
@@ -157,4 +162,27 @@ static string FindSampleCsv()
     throw new FileNotFoundException("No encuentro data/sample/gastos_ficticios.csv");
 }
 
+
+static StreamWriter CreateFile(string modelo)
+{
+    Directory.CreateDirectory("resultados");
+    var nombre = $"resultados/{DateTime.Now:yyyy-MM-dd_HHmm}_{modelo.Replace(':', '-')}.csv";
+    var csv = new StreamWriter(nombre);
+    csv.WriteLine("Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms");
+
+    return csv;
+}
+
 record Gasto(DateTime Fecha, string Descripcion, decimal Importe);
+
+public enum Categorias
+{
+    Supermercado, Restaurantes, Transporte, Vivienda, Suministros,
+    Salud, Ocio, Compras, Educación, Otros
+}
+
+record AnlysisCategorias(
+    Categorias Categoria,
+    [property: Description("Confianza en la categoría, entre 0 y 1, con dos decimales. Ejemplo: 0.85")]
+    double ScoreConfianza
+);
