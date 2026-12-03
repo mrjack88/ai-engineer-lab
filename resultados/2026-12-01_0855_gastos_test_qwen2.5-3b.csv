@@ -1,0 +1,20 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms
+LS MOOCHIE FROZEN YOGURT;-2.75;Otros;0.95;True;qwen2.5:3b;343;22;22060
+CARREFOUR;-2.68;Supermercado;1;True;qwen2.5:3b;335;20;5565
+ROBLOX;-5.99;Otros;0.95;True;qwen2.5:3b;335;20;5559
+ALBERT HEIJN;-19.81;Compras;0.95;True;qwen2.5:3b;337;22;6160
+DELHAIZE;-8.28;Compras;0.95;True;qwen2.5:3b;334;20;5423
+FOOT LOCKER;-98.97;Otros;0.99;True;qwen2.5:3b;336;20;5668
+MOBILE VIKINGS;-37;Otros;0.95;True;qwen2.5:3b;337;20;5612
+BURGER KING;-47;Restaurantes;1;True;qwen2.5:3b;335;21;5883
+KRUIDVAT;-21.99;Supermercado;0.95;True;qwen2.5:3b;336;21;5919
+ALDI;-2.59;Compras;0.95;True;qwen2.5:3b;333;22;5653
+LIDL;-46.86;Supermercado;0.95;True;qwen2.5:3b;334;23;6182
+WATER-LINK;-211;Otros;0.95;True;qwen2.5:3b;337;20;5756
+LUMINUS;-191;Supermercado;0.95;True;qwen2.5:3b;337;21;5796
+LUMINUS-GARANTIE CHAUDIERE;-26.10;Otros;0.95;True;qwen2.5:3b;344;22;6481
+COLRUYT ANTWERPEN ZUID;-190.10;Supermercado;0.95;True;qwen2.5:3b;343;21;6616
+AMAZON;-46.68;Compras;0.99;True;qwen2.5:3b;335;22;6090
+COLRUYT BERCHEM;-192;Otros;0.95;True;qwen2.5:3b;341;28;7733
+PLOPSAQUA DE PANNE;-69;Otros;0.95;True;qwen2.5:3b;341;20;6014
+BANKAPOTHEEK;-40.30;Salud;0.95;True;qwen2.5:3b;338;20;5617

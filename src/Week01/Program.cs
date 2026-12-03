@@ -93,7 +93,7 @@ var options = new ChatOptions
 };
 
 //crear un fichero para alamcenar datos de cada corrida
-using var csv = CreateFile(model);
+using var csv = CreateFile(model, csvPath);
 
 foreach (var gasto in gastos)
 {
@@ -163,10 +163,11 @@ static string FindSampleCsv()
 }
 
 
-static StreamWriter CreateFile(string modelo)
+static StreamWriter CreateFile(string modelo, string csvPath)
 {
     Directory.CreateDirectory("resultados");
-    var nombre = $"resultados/{DateTime.Now:yyyy-MM-dd_HHmm}_{modelo.Replace(':', '-')}.csv";
+    var dataset = Path.GetFileNameWithoutExtension(csvPath);
+    var nombre = $"resultados/{DateTime.UtcNow:yyyy-MM-dd_HHmm}_{dataset}_{modelo.Replace(':', '-')}.csv";
     var csv = new StreamWriter(nombre);
     csv.WriteLine("Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms");
 
