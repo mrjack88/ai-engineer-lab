@@ -32,6 +32,10 @@ var client = CreateChatClient(baseUrl, model);
 var gastos = LeerGastos(csvPath).Take(maxGastos).ToList();
 Console.WriteLine($"Modelo: {model} | {gastos.Count} gastos de {csvPath}\n");
 
+var promptVersion = args.Length > 2 ? Enum.Parse<Prompt>(args[2]) : Prompt.V0Base;
+
+var systemPrompt = GetSystemPrompt(promptVersion);
+
 // ---------- 1) Streaming ----------
 // Console.WriteLine("== 1) Streaming ==");
 // var resumenPrompt = "Resume en 3 frases en qué se gasta el dinero esta persona:\n"
@@ -98,12 +102,7 @@ using var csv = CreateFile(model, csvPath);
 foreach (var gasto in gastos)
 {
     var messages = new List<ChatMessage>();
-    messages.Add(new ChatMessage(ChatRole.System,
-        "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
-        "Responde solo con el nombre exacto de una categoría. " +
-        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
-        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
-        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85."));
+    messages.Add(new ChatMessage(ChatRole.System, systemPrompt));
     messages.Add(new ChatMessage(ChatRole.User,
         $"Gasto: \"{gasto.Descripcion}\", importe {gasto.Importe:0.00} EUR"));
 
@@ -173,6 +172,35 @@ static StreamWriter CreateFile(string modelo, string csvPath)
 
     return csv;
 }
+static string GetSystemPrompt (Prompt prompt)
+{
+    var basePrompt = "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
+        "Responde solo con el nombre exacto de una categoría. " +
+        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
+        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
+        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
+    var definicionesPrompt = "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
+        "Responde solo con el nombre exacto de una categoría. " +
+        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
+        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
+        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
+    var comerciosPrompt = "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
+        "Responde solo con el nombre exacto de una categoría. " +
+        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
+        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
+        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
+    switch (prompt)
+    {
+        case Prompt.V0Base:
+            return basePrompt;
+        case Prompt.V1Definiciones:
+            return definicionesPrompt;
+        case Prompt.V2Comercios:
+            return comerciosPrompt;
+        default:
+            return basePrompt;
+    }
+}
 
 record Gasto(DateTime Fecha, string Descripcion, decimal Importe);
 
@@ -187,3 +215,11 @@ record AnlysisCategorias(
     [property: Description("Confianza en la categoría, entre 0 y 1, con dos decimales. Ejemplo: 0.85")]
     double ScoreConfianza
 );
+
+public enum Prompt
+{
+    V0Base,
+    V1Definiciones,
+    V2Comercios
+}
+
