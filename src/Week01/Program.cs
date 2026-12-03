@@ -94,7 +94,7 @@ var options = new ChatOptions
 };
 
 //crear un fichero para alamcenar datos de cada corrida
-using var csv = CreateFile(model, csvPath);
+using var csv = CreateFile(model, csvPath, promptVersion);
 
 foreach (var gasto in gastos)
 {
@@ -113,7 +113,7 @@ foreach (var gasto in gastos)
     bool confianzaValida = r.ScoreConfianza is >= 0 and <= 1;
     Console.WriteLine($"{gasto.Descripcion,-40} / ${gasto.Importe,-20}-> {r.Categoria,-14} ({r.ScoreConfianza:0.00})");
     //"Descripcion;Importe;Categoria;Confianza;Modelo;TokensIn;TokensOut;Ms"
-    csv.WriteLine($"{gasto.Descripcion};{gasto.Importe.ToString(CultureInfo.InvariantCulture)};{r.Categoria};{r.ScoreConfianza};{confianzaValida};{model};{response.Usage?.InputTokenCount};{response.Usage?.OutputTokenCount};{sw.ElapsedMilliseconds}");
+    csv.WriteLine($"{gasto.Descripcion};{gasto.Importe.ToString(CultureInfo.InvariantCulture)};{r.Categoria};{r.ScoreConfianza};{confianzaValida};{model};{response.Usage?.InputTokenCount};{response.Usage?.OutputTokenCount};{sw.ElapsedMilliseconds};{promptVersion}");
 }
 
 // ---------- utilidades ----------
@@ -159,13 +159,13 @@ static string FindSampleCsv()
 }
 
 
-static StreamWriter CreateFile(string modelo, string csvPath)
+static StreamWriter CreateFile(string modelo, string csvPath, Prompt prompt)
 {
     Directory.CreateDirectory("resultados");
     var dataset = Path.GetFileNameWithoutExtension(csvPath);
-    var nombre = $"resultados/{DateTime.UtcNow:yyyy-MM-dd_HHmm}_{dataset}_{modelo.Replace(':', '-')}.csv";
+    var nombre = $"resultados/{DateTime.UtcNow:yyyy-MM-dd_HHmm}_{dataset}_{modelo.Replace(':', '-')}_{prompt}.csv";
     var csv = new StreamWriter(nombre);
-    csv.WriteLine("Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms");
+    csv.WriteLine("Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt");
 
     return csv;
 }
@@ -188,7 +188,7 @@ static string GetSystemPrompt (Prompt prompt)
         case Prompt.V2Comercios:
             return comerciosPrompt;
         default:
-            throw new InvalidOperationException("Prompt invalido!");
+            throw new InvalidOperationException($"Versión de prompt no soportada: {prompt}");
     }
 }
 
