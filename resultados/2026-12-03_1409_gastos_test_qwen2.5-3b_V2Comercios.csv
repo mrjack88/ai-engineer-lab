@@ -1,0 +1,20 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt
+LS MOOCHIE FROZEN YOGURT;-2.75;Otros;0.98;True;qwen2.5:3b;483;20;21979;V2Comercios
+CARREFOUR;-2.68;Supermercado;1;True;qwen2.5:3b;475;22;6436;V2Comercios
+ROBLOX;-5.99;Otros;1;True;qwen2.5:3b;475;21;5947;V2Comercios
+ALBERT HEIJN;-19.81;Supermercado;0.95;True;qwen2.5:3b;477;27;7387;V2Comercios
+DELHAIZE;-8.28;Supermercado;1;True;qwen2.5:3b;474;22;6125;V2Comercios
+FOOT LOCKER;-98.97;Otros;1;True;qwen2.5:3b;476;19;5560;V2Comercios
+MOBILE VIKINGS;-37;Otros;1;True;qwen2.5:3b;477;19;5557;V2Comercios
+BURGER KING;-47;Restaurantes;1;True;qwen2.5:3b;475;29;7693;V2Comercios
+KRUIDVAT;-21.99;Supermercado;1;True;qwen2.5:3b;476;22;6242;V2Comercios
+ALDI;-2.59;Supermercado;1;True;qwen2.5:3b;473;18;4861;V2Comercios
+LIDL;-46.86;Supermercado;1;True;qwen2.5:3b;474;26;6869;V2Comercios
+WATER-LINK;-211;Otros;0.95;True;qwen2.5:3b;477;28;7461;V2Comercios
+LUMINUS;-191;Supermercado;0.95;True;qwen2.5:3b;477;21;12743;V2Comercios
+LUMINUS-GARANTIE CHAUDIERE;-26.10;Suministros;0.95;True;qwen2.5:3b;484;23;12127;V2Comercios
+COLRUYT ANTWERPEN ZUID;-190.10;Supermercado;0.95;True;qwen2.5:3b;483;29;9108;V2Comercios
+AMAZON;-46.68;Compras;0.95;True;qwen2.5:3b;475;26;7236;V2Comercios
+COLRUYT BERCHEM;-192;Supermercado;0.95;True;qwen2.5:3b;481;25;7109;V2Comercios
+PLOPSAQUA DE PANNE;-69;Otros;0.95;True;qwen2.5:3b;481;24;6862;V2Comercios
+BANKAPOTHEEK;-40.30;Salud;0.95;True;qwen2.5:3b;478;22;6243;V2Comercios

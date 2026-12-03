@@ -176,8 +176,31 @@ static string GetSystemPrompt (Prompt prompt)
         "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
         "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
         "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
-    var definicionesPrompt = basePrompt + "";
-    var comerciosPrompt = basePrompt + "";
+    var definicionesPrompt = basePrompt +
+        " Definición de cada categoría:" +
+        " Supermercado: tiendas de alimentación y productos de uso diario, incluidas las cadenas de supermercados y los hipermercados." +
+        " Restaurantes: restaurantes, cafés, bares, heladerías y comida rápida." +
+        " Transporte: transporte público, trenes, autobuses, taxis y gasolineras." +
+        " Vivienda: alquiler de la vivienda y compras importantes de muebles o equipamiento del hogar." +
+        " Suministros: facturas de servicios del hogar: electricidad, gas, agua, internet y telefonía, incluidos servicios extra de esas compañías como garantías o mantenimiento." +
+        " Salud: farmacias, médicos, hospitales y dentistas." +
+        " Ocio: cine, parques de atracciones, piscinas, videojuegos y suscripciones de entretenimiento como música o vídeo." +
+        " Compras: ropa, calzado, deporte, droguerías, electrónica y tiendas online de productos variados." +
+        " Educación: escuelas, academias, cursos y matrículas." +
+        " Otros: solo si el gasto no encaja en ninguna de las categorías anteriores, por ejemplo una transferencia a una persona.";
+
+    var comerciosPrompt = basePrompt +
+        " Comercios conocidos y su categoría:" +
+        " Carrefour, Colruyt, Delhaize y Aldi son Supermercado." +
+        " NMBS/SNCB, De Lijn y Total Energies son Transporte." +
+        " Engie Electrabel y Proximus son Suministros." +
+        " HUUR significa alquiler y es Vivienda. IKEA es Vivienda." +
+        " Pizza Hut y Cafe Den Hoek son Restaurantes." +
+        " APOTHEEK significa farmacia y es Salud." +
+        " Bol.com y Decathlon son Compras." +
+        " Kinepolis y Spotify son Ocio." +
+        " Academie voor Muziek es Educación." +
+        " Payconiq a una persona es Otros.";
 
     switch (prompt)
     {
