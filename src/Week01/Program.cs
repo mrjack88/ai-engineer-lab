@@ -3,7 +3,7 @@
 // 2) Function calling: el modelo pide ejecutar una función nuestra antes de responder.
 //
 // Uso:
-//   dotnet run -- [ruta_csv] [n_gastos]
+//   dotnet run -- [ruta_csv] [n_gastos] [promptVersion]
 // Por defecto usa data/sample/gastos_ficticios.csv y 5 gastos.
 
 using System.ClientModel;
@@ -17,11 +17,8 @@ using OllamaSharp;
 // Proveedor configurable por variables de entorno (cualquier API compatible con OpenAI):
 //   LLM_BASE_URL  -> p. ej. http://localhost:11434/v1 (Ollama) o el endpoint v1 de Microsoft Foundry.
 //                    Vacío = API oficial de OpenAI.
-//   LLM_API_KEY   -> la clave del proveedor (Ollama acepta cualquier texto).
 //   MODEL         -> nombre del modelo en ese proveedor.
 var baseUrl = Environment.GetEnvironmentVariable("LLM_BASE_URL") ?? "http://localhost:11434";
-var apiKey = Environment.GetEnvironmentVariable("LLM_API_KEY")
-    ?? throw new InvalidOperationException("Falta la variable de entorno LLM_API_KEY.");
 var model = Environment.GetEnvironmentVariable("MODEL")
     ?? throw new InvalidOperationException("Falta la variable de entorno MODEL.");
 var csvPath = args.Length > 0 ? args[0] : FindSampleCsv();
@@ -30,11 +27,11 @@ var maxGastos = args.Length > 1 ? int.Parse(args[1]) : 20;
 var client = CreateChatClient(baseUrl, model);
 
 var gastos = LeerGastos(csvPath).Take(maxGastos).ToList();
-Console.WriteLine($"Modelo: {model} | {gastos.Count} gastos de {csvPath}\n");
-
-var promptVersion = args.Length > 2 ? Enum.Parse<Prompt>(args[2]) : Prompt.V0Base;
-
+var promptVersion = args.Length > 2 ? Enum.Parse<Prompt>(args[2], ignoreCase: true) : Prompt.V0Base;
 var systemPrompt = GetSystemPrompt(promptVersion);
+
+Console.WriteLine($"Modelo: {model} | Prompt: {promptVersion} | {gastos.Count} gastos de {csvPath}\n");
+
 
 // ---------- 1) Streaming ----------
 // Console.WriteLine("== 1) Streaming ==");
@@ -179,16 +176,9 @@ static string GetSystemPrompt (Prompt prompt)
         "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
         "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
         "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
-    var definicionesPrompt = "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
-        "Responde solo con el nombre exacto de una categoría. " +
-        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
-        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
-        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
-    var comerciosPrompt = "Categorizas gastos bancarios. Estas son las categorias disponibles: Supermercado, Restaurantes, Transporte, Vivienda, Suministros, Salud, Ocio, Compras, Educación, Otros. " +
-        "Responde solo con el nombre exacto de una categoría. " +
-        "Las compras en tiendas de hogar, muebles o bricolaje (IKEA, por ejemplo) van a Vivienda si el importe es alto, y a Compras si no lo es. " +
-        "Para saber si el importe es alto, utiliza la herramienta importe_es_alto. " +
-        "La confianza es un número entre 0 y 1 con dos decimales, por ejemplo 0.85.";
+    var definicionesPrompt = basePrompt + "";
+    var comerciosPrompt = basePrompt + "";
+
     switch (prompt)
     {
         case Prompt.V0Base:
@@ -198,7 +188,7 @@ static string GetSystemPrompt (Prompt prompt)
         case Prompt.V2Comercios:
             return comerciosPrompt;
         default:
-            return basePrompt;
+            throw new InvalidOperationException("Prompt invalido!");
     }
 }
 
