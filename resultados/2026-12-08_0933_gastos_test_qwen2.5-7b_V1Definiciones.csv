@@ -1,0 +1,20 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt
+LS MOOCHIE FROZEN YOGURT;-2.75;Supermercado;1;True;qwen2.5:7b;609;22;49196;V1Definiciones
+CARREFOUR;-2.68;Supermercado;1;True;qwen2.5:7b;601;21;5852;V1Definiciones
+ROBLOX;-5.99;Ocio;0.85;True;qwen2.5:7b;601;24;6206;V1Definiciones
+ALBERT HEIJN;-19.81;Supermercado;0.85;True;qwen2.5:7b;603;24;6386;V1Definiciones
+DELHAIZE;-8.28;Supermercado;0.95;True;qwen2.5:7b;600;21;5473;V1Definiciones
+FOOT LOCKER;-98.97;Compras;0.85;True;qwen2.5:7b;602;20;5514;V1Definiciones
+MOBILE VIKINGS;-37;Otros;0.8;True;qwen2.5:7b;603;19;5357;V1Definiciones
+BURGER KING;-47;Restaurantes;1;True;qwen2.5:7b;601;24;6235;V1Definiciones
+KRUIDVAT;-21.99;Supermercado;0.95;True;qwen2.5:7b;602;25;6489;V1Definiciones
+ALDI;-2.59;Supermercado;0.95;True;qwen2.5:7b;599;21;5166;V1Definiciones
+LIDL;-46.86;Supermercado;1;True;qwen2.5:7b;600;20;5282;V1Definiciones
+WATER-LINK;-211;Suministros;0.85;True;qwen2.5:7b;603;21;5688;V1Definiciones
+LUMINUS;-191;Suministros;0.85;True;qwen2.5:7b;603;21;5744;V1Definiciones
+LUMINUS-GARANTIE CHAUDIERE;-26.10;Suministros;0.85;True;qwen2.5:7b;610;23;6390;V1Definiciones
+COLRUYT ANTWERPEN ZUID;-190.10;Vivienda;0.85;True;qwen2.5:7b;609;23;6760;V1Definiciones
+AMAZON;-46.68;Compras;0.92;True;qwen2.5:7b;601;20;5426;V1Definiciones
+COLRUYT BERCHEM;-192;Compras;0.85;True;qwen2.5:7b;607;20;5905;V1Definiciones
+PLOPSAQUA DE PANNE;-69;Supermercado;0.85;True;qwen2.5:7b;607;21;6062;V1Definiciones
+BANKAPOTHEEK;-40.30;Salud;0.95;True;qwen2.5:7b;604;20;5616;V1Definiciones
