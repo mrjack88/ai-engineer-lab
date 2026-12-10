@@ -13,6 +13,9 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
+using OpenTelemetry;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 // Proveedor configurable por variables de entorno (cualquier API compatible con OpenAI):
 //   LLM_BASE_URL  -> p. ej. http://localhost:11434/v1 (Ollama) o el endpoint v1 de Microsoft Foundry.
@@ -32,6 +35,12 @@ var systemPrompt = GetSystemPrompt(promptVersion);
 
 Console.WriteLine($"Modelo: {model} | Prompt: {promptVersion} | {gastos.Count} gastos de {csvPath}\n");
 
+// crear el tracer provider, permitiendo observabilidad
+using var tracerProvider = Sdk.CreateTracerProviderBuilder()
+    .ConfigureResource(r => r.AddService("categorizador-gastos"))
+    .AddSource("Categorizador")     // escucha los spans que produce esa fuente, fuente que se añade en CreateChatClient
+    .AddConsoleExporter()           // y los imprime en la consola
+    .Build();
 
 // ---------- 1) Streaming ----------
 // Console.WriteLine("== 1) Streaming ==");
@@ -128,6 +137,7 @@ static IChatClient CreateChatClient(string baseUrl, string model)
     return new ChatClientBuilder(ollamaClient)
         //avoids the  model to be involved in an infite loop calling tools
         .UseFunctionInvocation(configure: f => f.MaximumIterationsPerRequest = 5)
+        .UseOpenTelemetry(sourceName: "Categorizador", configure: c => c.EnableSensitiveData = true)
         .Build();
 }
 

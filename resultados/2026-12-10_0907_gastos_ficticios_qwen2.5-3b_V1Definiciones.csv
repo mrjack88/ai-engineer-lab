@@ -1,0 +1,16 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt
+CARREFOUR MARKET BERCHEM;-43.20;Supermercado;0.97;True;qwen2.5:3b;608;21;46998;V1Definiciones
+NMBS/SNCB TICKET ANTWERPEN-BRUSSEL;-15.60;Transporte;0.96;True;qwen2.5:3b;613;24;7653;V1Definiciones
+DE LIJN M-TICKET;-2.50;Transporte;1;True;qwen2.5:3b;605;17;5525;V1Definiciones
+COLRUYT WILRIJK;-67.85;Supermercado;0.98;True;qwen2.5:3b;606;21;6462;V1Definiciones
+PIZZA HUT ANTWERPEN;-28.40;Restaurantes;0.95;True;qwen2.5:3b;607;26;7450;V1Definiciones
+HUUR SEPTEMBER;-1050.00;Otros;0.95;True;qwen2.5:3b;605;20;6083;V1Definiciones
+ENGIE ELECTRABEL VOORSCHOT;-112.00;Suministros;0.95;True;qwen2.5:3b;608;21;6532;V1Definiciones
+APOTHEEK DE ROOS;-18.35;Salud;0.99;True;qwen2.5:3b;605;22;6528;V1Definiciones
+BOL.COM BESTELLING 4821;-34.99;Otros;0.99;True;qwen2.5:3b;609;20;6421;V1Definiciones
+KINEPOLIS ANTWERPEN;-24.00;Ocio;1;True;qwen2.5:3b;606;21;6387;V1Definiciones
+DELHAIZE KIELDRECHT;-52.10;Supermercado;0.95;True;qwen2.5:3b;606;21;6396;V1Definiciones
+TOTAL ENERGIES STATION;-71.30;Transporte;0.95;True;qwen2.5:3b;605;22;6562;V1Definiciones
+SPOTIFY P1A2B3;-11.99;Ocio;0.95;True;qwen2.5:3b;607;22;6584;V1Definiciones
+PROXIMUS FACTUUR;-59.00;Supermercado;0.95;True;qwen2.5:3b;605;21;6388;V1Definiciones
+IKEA WILRIJK;-129.50;Vivienda;0.95;True;qwen2.5:3b;605;23;6799;V1Definiciones
