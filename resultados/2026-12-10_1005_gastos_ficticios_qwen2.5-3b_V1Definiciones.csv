@@ -1,0 +1,6 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt
+CARREFOUR MARKET BERCHEM;-43.20;Supermercado;0.95;True;qwen2.5:3b;608;27;58832;V1Definiciones
+NMBS/SNCB TICKET ANTWERPEN-BRUSSEL;-15.60;Transporte;0.98;True;qwen2.5:3b;613;20;7765;V1Definiciones
+DE LIJN M-TICKET;-2.50;Transporte;0.95;True;qwen2.5:3b;605;28;8609;V1Definiciones
+COLRUYT WILRIJK;-67.85;Supermercado;0.98;True;qwen2.5:3b;606;21;6998;V1Definiciones
+PIZZA HUT ANTWERPEN;-28.40;Restaurantes;0.95;True;qwen2.5:3b;607;22;7390;V1Definiciones

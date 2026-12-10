@@ -40,6 +40,7 @@ using var tracerProvider = Sdk.CreateTracerProviderBuilder()
     .ConfigureResource(r => r.AddService("categorizador-gastos"))
     .AddSource("Categorizador")     // escucha los spans que produce esa fuente, fuente que se añade en CreateChatClient
     .AddConsoleExporter()           // y los imprime en la consola
+    .AddOtlpExporter()              // allow exporting data to the aspire panel para mejor visualizacion
     .Build();
 
 // ---------- 1) Streaming ----------
