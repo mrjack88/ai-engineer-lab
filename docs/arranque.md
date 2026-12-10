@@ -4,6 +4,9 @@ Desde la raíz del repo, en cada sesión nueva del Codespace.
 
 ## Terminal 1: el panel de trazas (dejarla abierta)
 
+    # Solo si `aspire` no existe (Codespace nuevo o tras un Rebuild):
+    curl -sSL https://aspire.dev/install.sh | bash   # después, abrir una terminal nueva
+
     aspire dashboard run --allow-anonymous
 
 Panel en el puerto 18888 (pestaña Ports). No hacer el puerto público.
