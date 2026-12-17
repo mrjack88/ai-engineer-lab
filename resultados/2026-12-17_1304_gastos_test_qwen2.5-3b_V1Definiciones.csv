@@ -1,0 +1,4 @@
+Descripcion;Importe;Categoria;Confianza;ConfianzaValida;Modelo;TokensIn;TokensOut;Ms;Prompt
+LS MOOCHIE FROZEN YOGURT;-2.75;Otros;0.97;True;qwen2.5:3b;609;22;38237;V1Definiciones
+CARREFOUR;-2.68;Supermercado;0.95;True;qwen2.5:3b;601;29;8029;V1Definiciones
+ROBLOX;-5.99;Otros;0.95;True;qwen2.5:3b;601;22;6273;V1Definiciones

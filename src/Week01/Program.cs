@@ -35,10 +35,14 @@ var systemPrompt = GetSystemPrompt(promptVersion);
 
 Console.WriteLine($"Modelo: {model} | Prompt: {promptVersion} | {gastos.Count} gastos de {csvPath}\n");
 
+//usar fuente de spans propia
+var fuente = new ActivitySource("Categorizador.Negocio");
+
 // crear el tracer provider, permitiendo observabilidad
 using var tracerProvider = Sdk.CreateTracerProviderBuilder()
     .ConfigureResource(r => r.AddService("categorizador-gastos"))
     .AddSource("Categorizador")     // escucha los spans que produce esa fuente, fuente que se añade en CreateChatClient
+    .AddSource("Categorizador.Negocio")
     .AddConsoleExporter()           // y los imprime en la consola
     .AddOtlpExporter()              // allow exporting data to the aspire panel para mejor visualizacion
     .Build();
@@ -113,12 +117,24 @@ foreach (var gasto in gastos)
     messages.Add(new ChatMessage(ChatRole.User,
         $"Gasto: \"{gasto.Descripcion}\", importe {gasto.Importe:0.00} EUR"));
 
+    //Envolver cada gasto. Dentro del foreach, al principio, antes de la llamada al modelo:
+    using var actividad = fuente.StartActivity($"categorizar {gasto.Descripcion}");
+
     //using stopwatch para medir el tiempo de respuesta del modelo
     var sw = Stopwatch.StartNew();
     var response = await client.GetResponseAsync<AnlysisCategorias>(messages, options);
     sw.Stop();
-
     var r = response.Result;
+
+    // datos de negocio en el span raíz
+    actividad?.SetTag("gasto.descripcion", gasto.Descripcion);
+    actividad?.SetTag("gasto.importe", gasto.Importe);
+    actividad?.SetTag("gasto.categoria", r.Categoria.ToString());
+    if (gasto.CategoriaEsperada is not null)
+    {
+        actividad?.SetTag("gasto.categoria_esperada", gasto.CategoriaEsperada);
+        actividad?.SetTag("gasto.correcto", r.Categoria.ToString() == gasto.CategoriaEsperada);
+    }
     //validamos que la confianza sea valida entre 0 y 1
     bool confianzaValida = r.ScoreConfianza is >= 0 and <= 1;
     Console.WriteLine($"{gasto.Descripcion,-40} / ${gasto.Importe,-20}-> {r.Categoria,-14} ({r.ScoreConfianza:0.00})");
@@ -153,7 +169,8 @@ static IEnumerable<Gasto> LeerGastos(string path)
         yield return new Gasto(
             DateTime.ParseExact(c[0].Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture),
             c[1].Trim(),
-            decimal.Parse(c[2].Trim(), es));
+            decimal.Parse(c[2].Trim(), es),
+            c.Length > 3 ? c[3].Trim() : null);
     }
 }
 
@@ -226,7 +243,7 @@ static string GetSystemPrompt (Prompt prompt)
     }
 }
 
-record Gasto(DateTime Fecha, string Descripcion, decimal Importe);
+record Gasto(DateTime Fecha, string Descripcion, decimal Importe, string? CategoriaEsperada);
 
 public enum Categorias
 {
