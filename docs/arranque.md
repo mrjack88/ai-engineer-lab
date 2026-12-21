@@ -19,6 +19,13 @@ Panel en el puerto 18888 (pestaña Ports). No hacer el puerto público.
 
 Argumentos: [archivo de gastos] [máximo de gastos] [versión de prompt]
 
+Para depurar (desactivado por defecto):
+
+    TRACE_CONSOLE=1 TRACE_CONTENT=1 dotnet run --project src/Week01 -- ...
+
+- `TRACE_CONSOLE=1`: imprime las trazas en la consola.
+- `TRACE_CONTENT=1`: guarda el prompt y la respuesta completos en las trazas.
+
 ## Comprobaciones si algo falla
 
 - `echo $MODEL` vacío → falta el `source`.
