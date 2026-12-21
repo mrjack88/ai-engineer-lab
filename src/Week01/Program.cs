@@ -24,10 +24,12 @@ using OpenTelemetry.Trace;
 var baseUrl = Environment.GetEnvironmentVariable("LLM_BASE_URL") ?? "http://localhost:11434";
 var model = Environment.GetEnvironmentVariable("MODEL")
     ?? throw new InvalidOperationException("Falta la variable de entorno MODEL.");
+var enableSensitiveData = Environment.GetEnvironmentVariable("TRACE_CONTENT") == "1";
+var traceConsole = Environment.GetEnvironmentVariable("TRACE_CONSOLE") == "1"; 
 var csvPath = args.Length > 0 ? args[0] : FindSampleCsv();
 var maxGastos = args.Length > 1 ? int.Parse(args[1]) : 20;
 
-var client = CreateChatClient(baseUrl, model);
+var client = CreateChatClient(baseUrl, model, enableSensitiveData);
 
 var gastos = LeerGastos(csvPath).Take(maxGastos).ToList();
 var promptVersion = args.Length > 2 ? Enum.Parse<Prompt>(args[2], ignoreCase: true) : Prompt.V0Base;
@@ -35,17 +37,19 @@ var systemPrompt = GetSystemPrompt(promptVersion);
 
 Console.WriteLine($"Modelo: {model} | Prompt: {promptVersion} | {gastos.Count} gastos de {csvPath}\n");
 
-//usar fuente de spans propia
-var fuente = new ActivitySource("Categorizador.Negocio");
-
 // crear el tracer provider, permitiendo observabilidad
-using var tracerProvider = Sdk.CreateTracerProviderBuilder()
+var builder = Sdk.CreateTracerProviderBuilder()
     .ConfigureResource(r => r.AddService("categorizador-gastos"))
-    .AddSource("Categorizador")     // escucha los spans que produce esa fuente, fuente que se añade en CreateChatClient
+    .AddSource("Categorizador") // escucha los spans que produce esa fuente, fuente que se añade en CreateChatClient
     .AddSource("Categorizador.Negocio")
-    .AddConsoleExporter()           // y los imprime en la consola
-    .AddOtlpExporter()              // allow exporting data to the aspire panel para mejor visualizacion
-    .Build();
+    .AddOtlpExporter(); // allow exporting data to the aspire panel para mejor visualizacion
+
+if (traceConsole)
+{
+    builder.AddConsoleExporter();   // imprimir trazas en la consola también
+}
+
+using var tracerProvider = builder.Build();
 
 // ---------- 1) Streaming ----------
 // Console.WriteLine("== 1) Streaming ==");
@@ -143,7 +147,7 @@ foreach (var gasto in gastos)
 }
 
 // ---------- utilidades ----------
-static IChatClient CreateChatClient(string baseUrl, string model)
+static IChatClient CreateChatClient(string baseUrl, string model, bool enableSensitiveData)
 {
     ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
     ArgumentException.ThrowIfNullOrWhiteSpace(model);
@@ -154,7 +158,7 @@ static IChatClient CreateChatClient(string baseUrl, string model)
     return new ChatClientBuilder(ollamaClient)
         //avoids the  model to be involved in an infite loop calling tools
         .UseFunctionInvocation(configure: f => f.MaximumIterationsPerRequest = 5)
-        .UseOpenTelemetry(sourceName: "Categorizador", configure: c => c.EnableSensitiveData = true)
+        .UseOpenTelemetry(sourceName: "Categorizador", configure: c => c.EnableSensitiveData = enableSensitiveData)
         .Build();
 }
 
